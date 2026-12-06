@@ -37,8 +37,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy dependency files first for better caching
 COPY pyproject.toml README.md LICENSE requirements.txt ./
 
-# Install Python dependencies
-RUN pip install --no-deps . && \
+# Install Python dependencies (with package dependencies for uvicorn, fastapi, etc.)
+RUN pip install . && \
     pip list --format=freeze > /app/requirements-lock.txt
 
 # ==============================================================================

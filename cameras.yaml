@@ -1,3 +1,6 @@
+# Example camera pipeline configuration
+# Copy to cameras.yaml and modify as needed
+
 feeds:
   - feed_url: "https://images.webcams.travel/api/cam/1471069946/image.jpg"
     camera_id: "nyc_times_square"
@@ -5,6 +8,13 @@ feeds:
     timeout_seconds: 10
     max_retries: 3
     retry_delay_seconds: 5
+
+  - feed_url: "https://your-camera-feed.example.com/image.jpg"
+    camera_id: "your_camera"
+    fetch_interval_seconds: 60
+    timeout_seconds: 15
+    max_retries: 3
+    retry_delay_seconds: 10
 
 storage:
   path: "./frames"

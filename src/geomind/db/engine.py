@@ -14,18 +14,19 @@ def get_settings_lazy():
     return get_settings()
 
 
-_engine: "Engine | None" = None
-
-
 def get_engine() -> "Engine":
     """Get or create the database engine."""
     global _engine
     if _engine is None:
         settings = get_settings_lazy()
+        # asyncpg (via SQLAlchemy) tries SSL by default, but local/docker
+        # PostGIS instances typically don't have SSL configured. Pass
+        # ssl=False explicitly to avoid connection failures.
         _engine = create_async_engine(
             settings.database_url,
             pool_pre_ping=True,
             future=True,
+            connect_args={"ssl": False},
         )
     return _engine
 

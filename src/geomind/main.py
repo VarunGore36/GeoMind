@@ -30,6 +30,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     configure_logging(settings.log_level)
 
+    # Wait for database to be ready (handles Docker startup race condition)
+    from .db.engine import wait_for_db
+    await wait_for_db()
+
     # Initialize metrics
     metrics_collector.initialize()
 

@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
+import logging
+
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.engine import Engine
+
+logger = logging.getLogger(__name__)
 
 _engine: "Engine | None" = None
 
@@ -15,7 +20,7 @@ def get_settings_lazy():
 
 
 def get_engine() -> "Engine":
-    """Get or create the database engine."""
+    """Get or create the database engine with retry logic."""
     global _engine
     if _engine is None:
         settings = get_settings_lazy()
@@ -30,6 +35,28 @@ def get_engine() -> "Engine":
     return _engine
 
 
+async def wait_for_db(max_retries: int = 30, delay: float = 2.0) -> None:
+    """Wait for the database to become available before starting the app."""
+    from sqlalchemy import text
+
+    for attempt in range(max_retries):
+        try:
+            engine = get_engine()
+            async with engine.begin() as conn:
+                await conn.execute(text("SELECT 1"))
+            logger.info("Database is ready")
+            return
+        except Exception as e:
+            logger.warning(
+                "Database not ready (attempt %d/%d): %s",
+                attempt + 1,
+                max_retries,
+                e,
+            )
+            await asyncio.sleep(delay)
+    raise RuntimeError("Database not available after %d retries" % max_retries)
+
+
 # Export engine as a property that initializes on first access
 class _EngineProxy:
     def __getattr__(self, name):
@@ -38,4 +65,4 @@ class _EngineProxy:
 
 engine = _EngineProxy()
 
-__all__ = ["engine", "get_engine"]
+__all__ = ["engine", "get_engine", "wait_for_db"]

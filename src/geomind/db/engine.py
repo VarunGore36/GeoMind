@@ -25,13 +25,13 @@ def get_engine() -> "Engine":
     if _engine is None:
         settings = get_settings_lazy()
         # asyncpg tries SSL by default, but local/docker PostGIS instances
-        # typically don't have SSL configured. Pass ssl=False explicitly
-        # via connect_args (asyncpg accepts this kwarg directly).
+        # typically don't have SSL configured. Pass ssl=None explicitly
+        # (asyncpg accepts ssl=None to disable SSL negotiation).
         _engine = create_async_engine(
             settings.database_url,
             pool_pre_ping=True,
             future=True,
-            connect_args={"ssl": False},
+            connect_args={"ssl": None},
         )
     return _engine
 

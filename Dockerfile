@@ -66,7 +66,8 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
     CMD python -c "import httpx; httpx.get('http://localhost:8000/health', timeout=5).raise_for_status()" || exit 1
 
 # Run migrations and start server
-CMD ["sh", "-c", "alembic upgrade head && uvicorn geomind.main:app --host 0.0.0.0 --port 8000 --workers 4"]
+# Wait for DB to be ready, then run migrations and start server
+CMD ["sh", "-c", "until python -c \"import asyncpg, asyncio; asyncio.run(asyncpg.connect(host='db', port=5432, user='geomind', password='geomind', database='geomind', ssl=False))\" 2>/dev/null; do sleep 2; done; alembic upgrade head && uvicorn geomind.main:app --host 0.0.0.0 --port 8000 --workers 4"]
 
 # ==============================================================================
 # Development stage - with dev tools
@@ -86,4 +87,4 @@ USER appuser
 
 EXPOSE 8000
 
-CMD ["uvicorn", "geomind.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+CMD ["sh", "-c", "until python -c \"import asyncpg, asyncio; asyncio.run(asyncpg.connect(host='db', port=5432, user='geomind', password='geomind', database='geomind', ssl=False))\" 2>/dev/null; do sleep 2; done; uvicorn geomind.main:app --host 0.0.0.0 --port 8000 --reload"]

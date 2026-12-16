@@ -13,13 +13,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Install system dependencies
+# Install minimal system dependencies (libpq for asyncpg, libssl for security)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libpq-dev \
-    libgdal-dev \
-    gdal-bin \
-    libgeos-dev \
-    libproj-dev \
+    libpq5 \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 # ==============================================================================

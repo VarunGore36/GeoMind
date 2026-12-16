@@ -29,7 +29,7 @@ services:
       context: .
       target: runtime
     environment:
-      GEOMIND_DATABASE_URL: postgresql+asyncpg://geomind:geomind@db:5432/geomind
+      GEOMIND_DATABASE_URL: postgresql+asyncpg://geomind:geomind@db:5432/geomind?sslmode=disable
       GEOMIND_CAM_REDIS__URL: redis://redis:6379/0
       GEOMIND_CAM_REDIS__ENABLED: "true"
     ports:
@@ -50,7 +50,7 @@ services:
       context: .
       target: dev
     environment:
-      GEOMIND_DATABASE_URL: postgresql+asyncpg://geomind:geomind@db:5432/geomind
+      GEOMIND_DATABASE_URL: postgresql+asyncpg://geomind:geomind@db:5432/geomind?sslmode=disable
       GEOMIND_CAM_REDIS__URL: redis://redis:6379/0
       GEOMIND_CAM_REDIS__ENABLED: "true"
       GEOMIND_LOG_LEVEL: "DEBUG"

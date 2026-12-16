@@ -34,17 +34,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from .db.engine import wait_for_db
     await wait_for_db()
 
-    # Run database migrations
-    from alembic import command
-    from alembic.config import Config as AlembicConfig
-    import asyncio
-    alembic_cfg = AlembicConfig("alembic.ini")
-    alembic_cfg.set_main_option("script_location", "alembic")
-    alembic_cfg.set_main_option("sqlalchemy.url", settings.database_url)
-    result = command.upgrade(alembic_cfg, "head")
-    if asyncio.iscoroutine(result):
-        await result
-
     # Initialize metrics
     metrics_collector.initialize()
 

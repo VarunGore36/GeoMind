@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from urllib.parse import urlparse
 
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.engine import Engine
@@ -24,32 +23,15 @@ def get_engine() -> "Engine":
     """Get or create the database engine."""
     global _engine
     if _engine is None:
-        import asyncpg
-
         settings = get_settings_lazy()
-        url = settings.database_url
-
-        # Parse postgresql+asyncpg://host:port/dbname to extract connection
-        # parameters, then create connections with ssl=False explicitly to
-        # avoid asyncpg's default SSL negotiation against PostGIS instances
-        # that don't have SSL configured.
-        parsed = urlparse(url)
-
-        async def creator() -> "asyncpg.Connection":
-            return await asyncpg.connect(
-                host=parsed.hostname or "localhost",
-                port=parsed.port or 5432,
-                user=parsed.username or "postgres",
-                password=parsed.password,
-                database=parsed.path.lstrip("/") or "postgres",
-                ssl=False,
-            )
-
+        # asyncpg tries SSL by default, but local/docker PostGIS instances
+        # typically don't have SSL configured. Pass ssl=False explicitly
+        # via connect_args (asyncpg accepts this kwarg directly).
         _engine = create_async_engine(
             settings.database_url,
             pool_pre_ping=True,
             future=True,
-            creator=creator,
+            connect_args={"ssl": False},
         )
     return _engine
 

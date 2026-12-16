@@ -13,28 +13,21 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Install minimal system dependencies (libpq for asyncpg, libssl for security)
+# Install minimal system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq5 \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 # ==============================================================================
-# Builder stage - install dependencies
+# Builder stage - install Python dependencies
 # ==============================================================================
 FROM base AS builder
-
-# Install build dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    g++ \
-    python3-dev \
-    && rm -rf /var/lib/apt/lists/*
 
 # Copy dependency files first for better caching
 COPY pyproject.toml README.md LICENSE requirements.txt ./
 
-# Install Python dependencies (with package dependencies for uvicorn, fastapi, etc.)
+# Install Python dependencies (all come as pre-built wheels)
 RUN pip install . && \
     pip list --format=freeze > /app/requirements-lock.txt
 
@@ -78,7 +71,7 @@ CMD ["sh", "-c", "alembic upgrade head && uvicorn geomind.main:app --host 0.0.0.
 # ==============================================================================
 # Development stage - with dev tools
 # ==============================================================================
-FROM builder AS dev
+FROM base AS dev
 
 # Install dev dependencies
 RUN pip install pytest pytest-asyncio pytest-cov httpx respx ruff mypy
